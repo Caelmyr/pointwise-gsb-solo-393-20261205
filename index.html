@@ -33,8 +33,56 @@
         <h2 id="log-title">Move log</h2>
         <div class="table-wrap"><table><thead><tr><th>Move</th><th>Action</th><th>Height</th><th>Peak rope load</th><th>Guide resistance</th><th>Heat after</th></tr></thead><tbody id="history"></tbody></table></div>
       </section>
+      <section class="panel bench" aria-labelledby="bench-title">
+        <h2 id="bench-title">Replay verification bench</h2>
+        <p class="hint">Both sheets replay from the same loading-bay state with the yard's fixed reeving, rope, heat and move limits. Overlapping guide drags add at each height; endpoint-only contact adds nothing; descending moves are checked in the order travelled.</p>
+        <div class="bench-grid">
+          <div class="rail-setup">
+            <h3>Rail setup</h3>
+            <div class="tension-row"><label for="tension-limit">Rope load limit</label><input id="tension-limit" type="number" min="1" step="1"><span>target shelf stays at 36</span></div>
+            <div class="table-wrap"><table class="band-table"><thead><tr><th>Guide segment</th><th>From</th><th>To</th><th>Extra drag</th><th></th></tr></thead><tbody id="band-rows"></tbody></table></div>
+            <div class="bench-buttons">
+              <button type="button" id="add-band" class="muted">Add segment</button>
+              <button type="button" id="bench-sample" class="muted">Reset to two sample segments</button>
+              <button type="button" id="bench-swap" class="muted">Swap the two command sheets</button>
+            </div>
+            <p id="rail-error" class="rail-error" role="status"></p>
+          </div>
+        </div>
+        <div class="sheets">
+          <article class="sheet" aria-labelledby="title-a">
+            <header><h3 id="title-a">Direct sheet</h3>
+              <span class="sheet-actions">
+                <button type="button" id="save-a" class="muted">Save verified run…</button>
+                <button type="button" id="open-a" class="muted">Open record…</button>
+                <input type="file" id="file-a" accept="application/json,.json" hidden>
+              </span>
+            </header>
+            <textarea id="commands-a" rows="2" spellcheck="false" aria-label="Commands for the direct sheet"></textarea>
+            <p id="parse-a" class="hint"></p>
+            <p id="verdict-a" class="verdict" role="status"></p>
+            <div id="beats-a" class="beats"></div>
+            <p id="record-a" class="record-line" role="status"></p>
+          </article>
+          <article class="sheet" aria-labelledby="title-b">
+            <header><h3 id="title-b">Reeved sheet</h3>
+              <span class="sheet-actions">
+                <button type="button" id="save-b" class="muted">Save verified run…</button>
+                <button type="button" id="open-b" class="muted">Open record…</button>
+                <input type="file" id="file-b" accept="application/json,.json" hidden>
+              </span>
+            </header>
+            <textarea id="commands-b" rows="2" spellcheck="false" aria-label="Commands for the reeved sheet"></textarea>
+            <p id="parse-b" class="hint"></p>
+            <p id="verdict-b" class="verdict" role="status"></p>
+            <div id="beats-b" class="beats"></div>
+            <p id="record-b" class="record-line" role="status"></p>
+          </article>
+        </div>
+      </section>
     </div>
   </main>
   <script type="module" src="src/app.mjs"></script>
+  <script type="module" src="src/benchui.mjs"></script>
 </body>
 </html>
