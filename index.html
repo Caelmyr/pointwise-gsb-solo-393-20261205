@@ -3,35 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Capstan Yard</title>
+  <link rel="icon" href="data:,">
+  <title>Capstan Yard — Backlash Trial</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
     <header class="masthead">
-      <div><h1>Capstan Yard</h1><p>Lift the crate to the blue shelf and brake to deliver.</p></div>
-      <button id="reset" class="muted" type="button">Restart</button>
+      <div><h1>Capstan Yard</h1><p>Wind the reeved hoist. The old drive has backlash: the drum walks empty gap before the carriage moves.</p></div>
+      <div class="header-tools">
+        <div class="mode-tabs" role="tablist" aria-label="Rule book / scenario">
+          <button id="mode-original" class="mode-tab" type="button" role="tab" data-mode="original" aria-selected="false">Original carriage <span>原单车关卡</span></button>
+          <button id="mode-bench" class="mode-tab" type="button" role="tab" data-mode="bench" aria-selected="true">Backlash trial <span>回差试车</span></button>
+        </div>
+        <button id="reset" class="muted" type="button">Restart</button>
+      </div>
     </header>
     <div class="workbench">
       <section class="panel lift" aria-label="Hoist diagram">
-        <canvas id="diagram" role="img" aria-label="Carriage, reeving and marked guide rail"></canvas>
-        <dl class="metrics"><div><dt>Height</dt><dd id="height"></dd></div><div><dt>Rope wound</dt><dd id="wound"></dd></div><div><dt>Drum heat</dt><dd id="heat"></dd></div><div><dt>Moves left</dt><dd id="turns"></dd></div></dl>
+        <canvas id="diagram" role="img" aria-label="Carriage, reeving, marked guide rail and backlash gap"></canvas>
+        <dl id="metrics" class="metrics">
+          <div><dt>Height · 小车高度</dt><dd id="height"></dd></div>
+          <div><dt>Rope used · 卷筒用绳</dt><dd id="wound"></dd></div>
+          <div><dt>Heat · 卷筒热</dt><dd id="heat"></dd></div>
+          <div><dt>Moves left · 剩余拍</dt><dd id="turns"></dd></div>
+          <div class="gap-metric" id="gap-metric-cell"><dt>Gap position · 回差位置</dt><dd id="gap-readout"></dd></div>
+          <div class="gap-metric" id="faces-metric-cell"><dt>To haul / pay faces · 两侧吃力点</dt><dd id="faces-readout"></dd></div>
+        </dl>
+        <div id="backlash-gauge" class="gap-gauge" aria-label="Backlash gap position between the two load faces">
+          <div class="gap-gauge-head">
+            <span id="gap-caption">Backlash gap</span>
+            <span id="gap-numbers" class="gap-numbers"></span>
+          </div>
+          <div class="gap-track" id="gap-track">
+            <span class="gap-stop" aria-hidden="true"></span>
+            <span class="gap-fill" id="gap-fill"></span>
+            <span class="gap-marker" id="gap-marker" aria-hidden="true"></span>
+            <span class="gap-stop right" aria-hidden="true"></span>
+          </div>
+          <div class="gap-labels">
+            <span id="face-haul">Haul load face · 收绳吃力点</span>
+            <span id="face-pay">Pay-out load face · 放绳吃力点</span>
+          </div>
+        </div>
       </section>
       <section class="panel controls" aria-labelledby="controls-title">
         <h2 id="controls-title">Winding stand</h2>
-        <fieldset><legend>Reeving</legend><div class="ratio"><button type="button" data-ratio="1">1 : 1</button><button type="button" data-ratio="2">2 : 1</button><button type="button" data-ratio="3">3 : 1</button></div><p class="hint" id="reeve-hint"></p></fieldset>
+        <fieldset id="bench-config" class="bench-config">
+          <legend>Backlash condition · 回差试车工况</legend>
+          <div class="config-grid">
+            <label for="cfg-backlash">Backlash rope length <em>回差绳长（格）</em>
+              <input id="cfg-backlash" name="backlash" type="number" min="0" max="120" step="1" value="6" inputmode="numeric">
+            </label>
+            <label for="cfg-capacity">Drum total rope <em>卷筒可用总量（格）</em>
+              <input id="cfg-capacity" name="capacity" type="number" min="1" max="999" step="1" value="96" inputmode="numeric">
+            </label>
+          </div>
+          <button id="apply-config" class="muted apply-config" type="button">Apply condition · 应用工况</button>
+          <div id="config-choice" class="config-choice" hidden>
+            <p class="choice-question">Condition changed. Re-run the saved commands under the new condition, or start a fresh trial?</p>
+            <div class="choice-buttons">
+              <button id="choice-replay" type="button">Replay original commands · 重演原命令</button>
+              <button id="choice-restart" type="button">Try from start · 从起点试</button>
+              <button id="choice-cancel" class="muted" type="button">Cancel</button>
+            </div>
+            <p id="config-note" class="hint"></p>
+          </div>
+          <p class="hint" id="config-hint">Loaded seated on the haul-in side. Slack rope still uses drum capacity but moves neither carriage nor heat.</p>
+        </fieldset>
+        <fieldset><legend>Reeving · 倍率换线</legend><div class="ratio"><button type="button" data-ratio="1">1 : 1</button><button type="button" data-ratio="2">2 : 1</button><button type="button" data-ratio="3">3 : 1</button></div><p class="hint" id="reeve-hint"></p></fieldset>
         <div class="actions">
-          <button type="button" data-action="haul">Haul <span>+6 rope ticks</span></button>
-          <button type="button" data-action="sprint">Fast haul <span>+12 rope ticks</span></button>
-          <button type="button" data-action="ease">Ease out <span>−6 rope ticks</span></button>
-          <button type="button" data-action="brake">Brake <span>Cool or latch</span></button>
+          <button type="button" data-action="haul">Haul <span>收绳 +6 rope ticks</span></button>
+          <button type="button" data-action="sprint">Fast haul <span>快收 +12 rope ticks</span></button>
+          <button type="button" data-action="ease">Ease out <span>放绳 −6 rope ticks</span></button>
+          <button type="button" data-action="brake">Brake <span>冷却或上架交付</span></button>
         </div>
-        <p id="status" role="status"></p>
-        <button id="undo" type="button" class="muted">Undo last move</button>
+        <p id="status" role="status" aria-live="polite"></p>
+        <div class="save-tools">
+          <button id="undo" type="button" class="muted">Undo last move · 撤销</button>
+          <button id="export-save" type="button" class="muted">Export save · 导出</button>
+          <button id="import-save" type="button" class="muted">Import save · 导入重开</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden>
+        </div>
       </section>
       <section class="panel log" aria-labelledby="log-title">
-        <h2 id="log-title">Move log</h2>
-        <div class="table-wrap"><table><thead><tr><th>Move</th><th>Action</th><th>Height</th><th>Peak rope load</th><th>Guide resistance</th><th>Heat after</th></tr></thead><tbody id="history"></tbody></table></div>
+        <h2 id="log-title">Move log <span class="log-sub">每拍记录：空程 · 实际移动段 · 触到的导向 · 热增</span></h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Beat<br>拍</th><th>Action<br>动作</th><th>Slack<br>空程绳</th><th>Carriage move<br>实际移动段</th><th>Guide contact<br>触到导向</th><th>Peak load<br>峰绳载</th><th>Heat Δ<br>热增</th><th>Heat after<br>热后</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table></div>
       </section>
     </div>
   </main>
