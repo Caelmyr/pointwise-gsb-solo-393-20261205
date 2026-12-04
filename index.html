@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capstan Yard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div><h1>Capstan Yard</h1><p>Lift the crate to the blue shelf and brake to deliver.</p></div>
+      <button id="reset" class="muted" type="button">Restart</button>
+    </header>
+    <div class="workbench">
+      <section class="panel lift" aria-label="Hoist diagram">
+        <canvas id="diagram" role="img" aria-label="Carriage, reeving and marked guide rail"></canvas>
+        <dl class="metrics"><div><dt>Height</dt><dd id="height"></dd></div><div><dt>Rope wound</dt><dd id="wound"></dd></div><div><dt>Drum heat</dt><dd id="heat"></dd></div><div><dt>Moves left</dt><dd id="turns"></dd></div></dl>
+      </section>
+      <section class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Winding stand</h2>
+        <fieldset><legend>Reeving</legend><div class="ratio"><button type="button" data-ratio="1">1 : 1</button><button type="button" data-ratio="2">2 : 1</button><button type="button" data-ratio="3">3 : 1</button></div><p class="hint" id="reeve-hint"></p></fieldset>
+        <div class="actions">
+          <button type="button" data-action="haul">Haul <span>+6 rope ticks</span></button>
+          <button type="button" data-action="sprint">Fast haul <span>+12 rope ticks</span></button>
+          <button type="button" data-action="ease">Ease out <span>−6 rope ticks</span></button>
+          <button type="button" data-action="brake">Brake <span>Cool or latch</span></button>
+        </div>
+        <p id="status" role="status"></p>
+        <button id="undo" type="button" class="muted">Undo last move</button>
+      </section>
+      <section class="panel log" aria-labelledby="log-title">
+        <h2 id="log-title">Move log</h2>
+        <div class="table-wrap"><table><thead><tr><th>Move</th><th>Action</th><th>Height</th><th>Peak rope load</th><th>Guide resistance</th><th>Heat after</th></tr></thead><tbody id="history"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="src/app.mjs"></script>
+</body>
+</html>
