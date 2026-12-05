@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capstan Yard — Layered Drum Trial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div><h1>Capstan Yard</h1><p>Layered winding trial: every handle notch turns the same angle, but outer layers drag more real rope.</p></div>
+      <div><a class="muted-link" href="index.html">Original fixed-rope carriage</a><button id="reset" class="muted" type="button">Restart</button></div>
+    </header>
+    <div class="workbench">
+      <section class="panel lift" aria-label="Layered drum and guide diagram">
+        <canvas id="diagram" role="img" aria-label="Layered drum, carriage, reeving and marked guide rail"></canvas>
+        <dl class="metrics five">
+          <div><dt>Height</dt><dd id="height"></dd></div>
+          <div><dt>Rope wound</dt><dd id="wound"></dd></div>
+          <div><dt>Drum layer</dt><dd id="layer"></dd></div>
+          <div><dt>Drum heat</dt><dd id="heat"></dd></div>
+          <div><dt>Moves left</dt><dd id="turns"></dd></div>
+        </dl>
+      </section>
+      <section class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Layered winding stand</h2>
+        <fieldset><legend>Reeving (support cradles only)</legend><div class="ratio"><button type="button" data-ratio="1">1 : 1</button><button type="button" data-ratio="2">2 : 1</button><button type="button" data-ratio="3">3 : 1</button></div><p class="hint" id="reeve-hint"></p></fieldset>
+        <div class="actions">
+          <button type="button" data-action="wind1">Wind 1 notch <span>Forward, one handle notch</span></button>
+          <button type="button" data-action="wind2">Wind 2 notches <span>Forward, two notches in one beat</span></button>
+          <button type="button" data-action="unwind1">Ease 1 notch <span>Reverse, one handle notch</span></button>
+          <button type="button" data-action="unwind2">Ease 2 notches <span>Reverse, two notches in one beat</span></button>
+          <button type="button" data-action="brake" class="wide">Brake <span>Cool or latch at the shelf</span></button>
+        </div>
+        <p id="status" role="status"></p>
+        <button id="undo" type="button" class="muted">Undo last beat</button>
+      </section>
+      <section class="panel log" aria-labelledby="log-title">
+        <h2 id="log-title">Beat log</h2>
+        <p class="hint">A rejected beat is shown as an estimate: handle, rope, heat and height all stay at the previous committed beat.</p>
+        <div class="table-wrap"><table><thead><tr><th>Beat</th><th>Command</th><th>Layer · notch walk</th><th>Height</th><th>Peak load</th><th>Peak torque</th><th>Heat after</th></tr></thead><tbody id="history"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="src/capstan/app.mjs"></script>
+</body>
+</html>
